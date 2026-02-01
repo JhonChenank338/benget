@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sabar Ya...</title>
+    <style>
+        * { box-sizing: border-box; }
+        
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background-color: black;
+            font-family: 'Arial Black', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Full Screen RGB Jedag-Jedug */
+        #rgb-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            display: none;
+        }
+
+        @keyframes jedagJedug {
+            0% { background: #ff0000; }
+            20% { background: #00ff00; }
+            40% { background: #0000ff; }
+            60% { background: #ffff00; }
+            80% { background: #ff00ff; }
+            100% { background: #00ffff; }
+        }
+
+        .active-flash {
+            display: block !important;
+            animation: jedagJedug 0.04s infinite;
+        }
+
+        #display-container {
+            position: relative;
+            z-index: 10;
+            width: 90vw;
+            text-align: center;
+            display: none;
+        }
+
+        #display-text {
+            font-size: 40vw;
+            color: white;
+            text-shadow: 5px 5px 20px rgba(0,0,0,0.9);
+            word-wrap: break-word;
+            line-height: 0.9;
+        }
+
+        .btn-start {
+            position: relative;
+            z-index: 20;
+            padding: 5vw 10vw;
+            font-size: 5vw;
+            cursor: pointer;
+            background: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+        }
+
+        @media (min-width: 768px) {
+            .btn-start { font-size: 2rem; padding: 20px 40px; }
+            #display-text { font-size: 20rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="rgb-bg"></div>
+
+    <button id="startBtn" class="btn-start">MASUK SEKARANG</button>
+
+    <div id="display-container">
+        <div id="display-text">30</div>
+    </div>
+
+    <audio id="audio" loop>
+        <source src="dj.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const rgbBg = document.getElementById('rgb-bg');
+        const displayContainer = document.getElementById('display-container');
+        const displayText = document.getElementById('display-text');
+        const audio = document.getElementById('audio');
+
+        let timeLeft = 30; // Durasi diperpanjang ke 30 detik
+        let isRunning = false;
+
+        // Mencegah keluar/refresh sebelum waktu habis
+        window.onbeforeunload = function() {
+            if (isRunning) {
+                return "JANGAN KELUAR! TUNGGU SAMPAI SELESAI!";
+            }
+        };
+
+        startBtn.addEventListener('click', () => {
+            isRunning = true;
+            startBtn.classList.add('hidden');
+            rgbBg.classList.add('active-flash');
+            displayContainer.style.display = 'block';
+            startBtn.style.display = 'none';
+            
+            audio.volume = 1.0; // Volume musik Full
+            audio.play();
+
+            const countdown = setInterval(() => {
+                timeLeft--;
+                displayText.innerText = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    isRunning = false;
+                    finishAction();
+                }
+            }, 1000);
+        });
+
+        function finishAction() {
+            rgbBg.classList.remove('active-flash');
+            audio.pause();
+            audio.currentTime = 0;
+            document.body.style.backgroundColor = "black";
+
+            displayText.style.fontSize = "12vw"; 
+            displayText.innerText = "BENGET SIA HURUNG";
+
+            if (window.innerWidth > 768) {
+                displayText.style.fontSize = "8rem";
+            }
+
+            // Suara Kata-kata (Dibuat Full Volume)
+            const speech = new SpeechSynthesisUtterance();
+            speech.text = "Benget sia hurung";
+            speech.lang = "id-ID";
+            speech.volume = 1.0; // Volume Max (0.0 sampai 1.0)
+            speech.rate = 0.9;   // Sedikit diperlambat supaya lebih jelas
+            speech.pitch = 1.0;
+            
+            window.speechSynthesis.speak(speech);
+        }
+    </script>
+</body>
+</html>
